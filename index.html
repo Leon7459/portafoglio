@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Portafoglio">
+<meta name="theme-color" content="#0f9d8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Portafoglio</title>
+<style>
+:root{--bg:#eaf0f5;--card:#fff;--tx:#10202e;--mut:#66778a;--line:#dde5ec;--ac:#0f9d8a;--cr:#3b6fe0;--db:#ef5d4a;--sh:0 10px 30px rgba(16,32,46,.07);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0b131b;--card:#131e29;--tx:#e8eff6;--mut:#8497a9;--line:#22313f;--sh:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:"Avenir Next","Segoe UI Variable","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.4}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#lock{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{background:var(--card);border-radius:22px;padding:34px 28px;width:100%;max-width:380px;box-shadow:var(--sh)}
+.box h1{font-size:26px;letter-spacing:-.02em;margin-bottom:6px}
+.box p{color:var(--mut);font-size:14px;margin-bottom:20px}
+.box input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);margin-bottom:10px}
+.btn{background:var(--ac);color:#fff;padding:13px 18px;border-radius:12px;font-weight:600;width:100%}
+.lnk{display:block;margin:16px auto 0;color:var(--mut);font-size:13px;text-decoration:underline}
+.err{color:var(--db);font-size:13px;min-height:18px;margin-top:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:980px;margin:0 auto;padding:18px 18px 6px}
+header h1{font-size:20px;letter-spacing:-.02em}
+.hb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hb button{padding:8px 12px;border-radius:10px;background:var(--card);font-size:13px;box-shadow:var(--sh)}
+nav{display:flex;gap:4px;max-width:980px;margin:8px auto 0;padding:0 18px;overflow-x:auto}
+nav button{padding:10px 16px;border-radius:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+nav button.on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+main{max-width:980px;margin:0 auto;padding:16px 18px 60px}
+.hero{background:linear-gradient(135deg,#0f9d8a,#0b6e7a);color:#fff;border-radius:24px;padding:26px 26px 22px;box-shadow:var(--sh)}
+.hero small{opacity:.8;font-size:14px}
+.hero .big{font-size:clamp(34px,8vw,52px);font-weight:700;letter-spacing:-.03em;margin:2px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.st{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.st small{color:var(--mut);font-size:13px}
+.st b{display:block;font-size:22px;letter-spacing:-.02em;margin-top:2px}
+.c1{color:var(--cr)}.c2{color:var(--db)}.c3{color:var(--ac)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.acts button,.sm{padding:9px 14px;border-radius:10px;background:var(--card);font-weight:600;font-size:14px;box-shadow:var(--sh)}
+.acts .p{background:var(--ac);color:#fff}
+h2{font-size:16px;margin:22px 0 10px;letter-spacing:-.01em}
+.grp{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
+.gh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px}
+.chip.c1{background:#3b6fe01a}.chip.c2{background:#ef5d4a1a}.chip.c3{background:#0f9d8a1a}
+.it{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it small{color:var(--mut);font-size:12.5px}
+.bar{height:5px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden;max-width:260px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.ia{display:flex;align-items:flex-start;gap:6px;flex-shrink:0}
+.x{color:var(--mut);padding:6px 8px;border-radius:8px}
+.x:hover{color:var(--db)}
+.pl{font-size:12px;color:var(--mut);margin-top:6px}
+.empty{background:var(--card);border-radius:18px;padding:28px;text-align:center;color:var(--mut);box-shadow:var(--sh)}
+.yr{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.yr b{font-size:20px}.yr button{width:36px;height:36px;border-radius:10px;background:var(--card);box-shadow:var(--sh);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.mt{background:var(--card);border-radius:16px;padding:14px;text-align:left;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;border:2px solid transparent}
+.mt span{font-weight:700}.mt small{color:var(--mut);font-size:12.5px}.mt b{font-size:15px;margin-top:4px}
+.mt i{font-style:normal;font-size:11px;color:var(--ac);font-weight:700}
+.mt.fut{opacity:.45}.mt.cur{border-color:var(--ac)}.mt.sel{background:var(--ac);color:#fff}.mt.sel small,.mt.sel i{color:#ffffffcc}
+.ev{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.ev:last-child{border:0}.ev small{color:var(--mut);display:block;font-size:12px}
+.ev b.g{color:var(--ac)}.ev b.r{color:var(--db)}.ev b.n{color:var(--cr)}
+.chw{position:relative;background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 10px 8px}
+.chw svg{display:block;width:100%;height:auto}
+.chw text{fill:var(--mut);font-size:11px}
+.gl{stroke:var(--line);stroke-width:1}
+.dot{cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--tx);color:var(--bg);border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap;z-index:5;transform:translate(-50%,-100%);margin-top:-10px}
+.tip small{opacity:.75}
+.c4{color:#8b5cf6}
+.split{height:8px;border-radius:9px;background:#ffffff40;margin:16px 0 8px;overflow:hidden}
+.split i{display:block;height:100%;background:#fff;border-radius:9px}
+.ch2{display:flex;align-items:center;gap:8px;margin:24px 2px 10px}
+.ch2 b{font-size:16px}.ch2 small{color:var(--mut)}.sp{flex:1}
+.dotc{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gc{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--sh);border-top:4px solid var(--gc)}
+.gt{display:flex;align-items:center;gap:10px}
+.gi{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--gc) 16%,transparent);flex-shrink:0}
+.gn{flex:1;min-width:0}.gn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gn small{color:var(--mut);font-size:12.5px}
+.gb{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:12px 0 8px}
+.ga{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.gz{color:var(--mut);font-size:13px;padding:2px 4px}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+dialog{border:0;border-radius:20px;padding:24px;width:min(400px,92vw);background:var(--card);color:var(--tx);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,30,.5)}
+dialog h3{margin-bottom:14px}
+dialog label{display:block;font-size:13px;color:var(--mut);margin-bottom:10px}
+dialog input,dialog select{display:block;width:100%;margin-top:4px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.row{display:flex;gap:8px;margin-top:16px}.row button{flex:1;padding:12px;border-radius:10px;font-weight:600}
+.row .g{background:var(--bg)}.row .p{background:var(--ac);color:#fff}
+@media(prefers-reduced-motion:no-preference){.mt,.acts button{transition:transform .15s}.mt:active,.acts button:active{transform:scale(.97)}}
+</style>
+</head>
+<body>
+
+<div id="lock">
+  <div class="box">
+    <h1 id="lt">Portafoglio</h1>
+    <p id="ls"></p>
+    <input id="pw" type="password" placeholder="Password" autocomplete="off">
+    <input id="pw2" type="password" placeholder="Ripeti la password" autocomplete="off" hidden>
+    <button class="btn" id="go">Entra</button>
+    <button class="lnk" id="fg" hidden>Password dimenticata?</button>
+    <button class="lnk" id="sl" hidden>Ho già dei dati su un altro dispositivo</button>
+    <input type="file" id="rf" accept=".key,.json,.txt" hidden>
+    <div class="err" id="er"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>Portafoglio</h1>
+    <div class="hb">
+      <button data-act="sync" id="syb">☁ Sync</button>
+      <button data-act="bkdir" id="bkb" hidden>Backup automatici</button>
+      <button data-act="rec">Chiave di recupero</button>
+      <button data-act="exp">Salva backup</button>
+      <button data-act="imp">Importa</button>
+      <button data-act="lock">Blocca</button>
+    </div>
+  </header>
+  <nav>
+    <button data-act="tab" data-id="home">Panoramica</button>
+    <button data-act="tab" data-id="people">Persone</button>
+    <button data-act="tab" data-id="wallet">I miei soldi</button>
+    <button data-act="tab" data-id="goals">Obiettivi</button>
+    <button data-act="tab" data-id="cal">Calendario</button>
+  </nav>
+  <main id="v"></main>
+</div>
+
+<dialog id="dlg"></dialog>
+<datalist id="ppl"></datalist>
+<input type="file" id="file" accept=".json,.txt" hidden>
+
+<script>
+const $=s=>document.querySelector(s);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=b=>{let s='';for(const x of new Uint8Array(b))s+=String.fromCharCode(x);return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const eur=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Math.round(n*100)/100);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const fd=d=>new Date(d+'T00:00').toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const num=x=>parseFloat(String(x).replace(',','.'))||0;
+const MN=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+
+/* Nell'app desktop i dati stanno in un file vero (portafoglio-dati.json); aperta in un browser si usa la memoria del browser */
+const store=window.native?{get:()=>window.native.read(),set:v=>{if(!window.native.write(v))throw new Error('scrittura')}}:{get:()=>localStorage.getItem('vault'),set:v=>localStorage.setItem('vault',v)};
+let key,salt,D,V=null,tab='home',cy=+today().slice(0,4),sel=today().slice(0,7);
+try{V=JSON.parse(store.get())}catch(e){}
+
+/* ---------- Password, cifratura e recupero ---------- */
+/* I dati sono cifrati con una chiave casuale (mk). La password e la chiave di recupero custodiscono ciascuna una copia di mk. */
+let mk,mkRaw,mode;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const aes=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+async function derive(pw,s){
+  const m=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(k,bytes){const iv=rnd(12);return{i:b64(iv),d:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes))}}
+async function open(k,o){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(o.i)},k,unb64(o.d)))}
+const readData=async()=>JSON.parse(dec.decode(await open(mk,V)));
+let sq=Promise.resolve();
+function save(nosync){return sq=sq.then(()=>doSave(nosync),()=>doSave(nosync))}
+async function doSave(nosync){
+  stamp();
+  const x=await seal(mk,enc.encode(JSON.stringify(D)));
+  V={v:2,s:b64(salt),w:V.w,r:V.r||null,wm:V.wm||0,i:x.i,d:x.d};
+  try{store.set(JSON.stringify(V))}
+  catch(e){alert('Impossibile salvare i dati. Usa "Salva backup" per non perdere i dati.')}
+  if(!nosync&&syCfg()){setMeta({...syMeta(),dirty:true});syLater()}
+}
+const err=t=>$('#er').textContent=t;
+const enter=()=>{norm();resetBase();$('#lock').hidden=true;$('#app').hidden=false;render();idle();syStart()};
+
+function setMode(m){
+  mode=m;err('');$('#pw').value='';$('#pw2').value='';
+  $('#pw2').hidden=m==='login';
+  $('#fg').hidden=!(m==='login'&&V);
+  $('#sl').hidden=m!=='new';
+  $('#lt').textContent={login:'Portafoglio',new:'Crea la tua password',rec:'Scegli una nuova password'}[m];
+  $('#ls').textContent={login:'Inserisci la password per aprire i tuoi dati.',new:'Serve per aprire l\'app e cifra tutto quello che scrivi. Se la dimentichi, ti servirà la chiave di recupero: potrai crearla appena entri.',rec:'Chiave riconosciuta, i tuoi dati sono intatti. Scegli una nuova password (quella vecchia non si può rivedere).'}[m];
+  $('#go').textContent={login:'Entra',new:'Crea e inizia',rec:'Salva ed entra'}[m];
+}
+if(!window.crypto||!crypto.subtle){$('#ls').textContent='Questo browser non supporta la cifratura. Apri il file con Chrome, Edge o Firefox aggiornati.';$('#go').hidden=true;$('#pw').hidden=true}
+else setMode(V?'login':'new');
+
+async function go(){
+  const pw=$('#pw').value;err('');
+  if(mode!=='login'){
+    if(pw.length<4)return err('Scegli una password di almeno 4 caratteri.');
+    if(pw!==$('#pw2').value)return err('Le due password non sono uguali.');
+    salt=rnd(16);key=await derive(pw,salt);
+    if(mode==='new'){
+      mkRaw=rnd(32);mk=await aes(mkRaw);V={w:await seal(key,mkRaw),r:null,wm:Date.now()};
+      D={items:[],wallet:[{id:uid(),name:'Contanti',moves:[]},{id:uid(),name:'Conto',moves:[]}]};
+    }else{V.w=await seal(key,mkRaw);V.wm=Date.now()}
+    await save();return enter();
+  }
+  try{
+    salt=unb64(V.s);key=await derive(pw,salt);
+    if(V.v===2){mkRaw=await open(key,V.w);mk=await aes(mkRaw);D=await readData()}
+    else{ /* vecchio formato: lo converto senza perdere nulla */
+      D=JSON.parse(dec.decode(await open(key,V)));
+      mkRaw=rnd(32);mk=await aes(mkRaw);V={w:await seal(key,mkRaw),r:null,s:V.s,wm:Date.now()};await save();
+    }
+  }catch(e){return err('Password sbagliata, riprova.')}
+  enter();
+}
+$('#go').onclick=go;
+['#pw','#pw2'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')go()}));
+
+/* Recupero: si sceglie il file della chiave (di solito sulla chiavetta) e si imposta una nuova password */
+$('#fg').onclick=()=>{
+  if(!V.r)return err('Non hai ancora creato una chiave di recupero, quindi la password non si può recuperare.');
+  $('#rf').click();
+};
+$('#rf').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;err('');
+  try{
+    const j=JSON.parse(await f.text());
+    mkRaw=await open(await aes(unb64(j.chiave)),V.r);mk=await aes(mkRaw);D=await readData();norm();resetBase();
+    setMode('rec');
+  }catch(x){err('Questo file non è la chiave giusta per questi dati.')}
+};
+async function makeRecovery(){
+  const rk=rnd(32),txt=JSON.stringify({app:'portafoglio',avviso:'Chi ha questo file può aprire i tuoi dati. Tienilo al sicuro.',chiave:b64(rk)});
+  let picked=false;
+  if(window.showSaveFilePicker){
+    try{const fh=await showSaveFilePicker({suggestedName:'portafoglio-chiave-recupero.key'});const w=await fh.createWritable();await w.write(txt);await w.close();picked=true}
+    catch(e){if(e.name==='AbortError')return}
+  }
+  if(!picked){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='portafoglio-chiave-recupero.key';a.click()}
+  V.r=await seal(await aes(rk),mkRaw);V.wm=Date.now();await save();render();
+  alert(picked?'Chiave di recupero salvata. Tienila sulla chiavetta, al sicuro: chi ha quel file può aprire i tuoi dati.':'Chiave di recupero scaricata: la trovi nella cartella Download. Copiala sulla chiavetta ed eliminala dal PC.');
+}
+
+/* ---------- Sincronizzazione automatica (archivio privato su GitHub, dati sempre cifrati) ---------- */
+/* Ogni voce ha l'ora dell'ultima modifica (m). Le voci eliminate lasciano una traccia in D.tomb.
+   Così le modifiche fatte su due dispositivi si uniscono da sole, senza chiederti niente. */
+function defaults(){D.goals??=[];D.tomb??=[];D.cm??=[0,0,0,0,0];D.cats??=['Essenziali','Importanti','Utili','Desideri','Sogni']}
+let base={},baseCats=[],syBusy=false,syAgain=false,syTimer,syMsg='';
+const sigOf=r=>{const{m,pay,moves,...o}=r;return JSON.stringify(o)};
+function eachRec(fn){
+  D.items.forEach(i=>{fn(i);i.pay.forEach(fn)});
+  D.wallet.forEach(a=>{fn(a);a.moves.forEach(fn)});
+  D.goals.forEach(g=>{fn(g);g.moves.forEach(fn)});
+}
+function resetBase(){const o={};eachRec(r=>{o[r.id]=sigOf(r)});base=o;baseCats=[...D.cats]}
+function stamp(){
+  if(!D)return;defaults();
+  const now=Date.now(),cur={};
+  eachRec(r=>{cur[r.id]=1;if(base[r.id]!==sigOf(r))r.m=now});
+  Object.keys(base).forEach(id=>{if(!cur[id]){const t=D.tomb.find(x=>x.id===id);if(t)t.m=now;else D.tomb.push({id,m:now})}});
+  D.cats.forEach((n,i)=>{if(n!==baseCats[i])D.cm[i]=now});
+  resetBase();
+}
+function mergeD(L,R){
+  const now=Date.now(),tomb=new Map();
+  [...(L.tomb||[]),...(R.tomb||[])].forEach(t=>{if(!(tomb.get(t.id)>=t.m))tomb.set(t.id,t.m)});
+  const dead=r=>tomb.has(r.id)&&tomb.get(r.id)>=(r.m||0);
+  const uni=(a,b,sub)=>{
+    const ma=new Map(a.map(r=>[r.id,r])),mb=new Map(b.map(r=>[r.id,r])),res=[];
+    new Set([...ma.keys(),...mb.keys()]).forEach(id=>{
+      const x=ma.get(id),y=mb.get(id),w=x&&y?((y.m||0)>(x.m||0)?y:x):(x||y);
+      if(dead(w))return;
+      const o={...w};
+      if(sub)o[sub]=uni((x&&x[sub])||[],(y&&y[sub])||[],null);
+      res.push(o);
+    });
+    return res;
+  };
+  const out={items:uni(L.items,R.items,'pay'),wallet:uni(L.wallet,R.wallet,'moves'),goals:uni(L.goals||[],R.goals||[],'moves'),cats:[],cm:[],tomb:[]};
+  for(let i=0;i<5;i++){const lm=(L.cm||[])[i]||0,rm=(R.cm||[])[i]||0;out.cats[i]=rm>lm?R.cats[i]:L.cats[i];out.cm[i]=Math.max(lm,rm)}
+  const alive=new Map();
+  [out.items,out.wallet,out.goals].forEach(l=>l.forEach(r=>{alive.set(r.id,r.m||0);(r.pay||r.moves||[]).forEach(s=>alive.set(s.id,s.m||0))}));
+  tomb.forEach((m,id)=>{if(m>now-90*864e5&&!(alive.has(id)&&alive.get(id)>m))out.tomb.push({id,m})});
+  return out;
+}
+const FILE='portafoglio-dati.json';
+const jget=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const syCfg=()=>jget('sync'),syMeta=()=>jget('syncmeta')||{},setMeta=m=>jset('syncmeta',m);
+const syUrl=c=>'https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo)+'/contents/'+FILE;
+const syHdr=c=>({Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'});
+const syWhy=e=>/chiave/.test(e.message)?'Online ci sono i dati di un altro portafoglio (password diversa).':/401/.test(e.message)?'Token non valido o scaduto.':/403/.test(e.message)?'Il token non ha il permesso di scrivere.':/404/.test(e.message)?'Repository non trovato, oppure il token non ha accesso.':'Nessuna connessione o servizio non raggiungibile.';
+function st(s){const b=$('#syb');if(b)b.textContent='☁ '+({ok:'Sync ✓',busy:'Sync…',err:'Sync !',off:'Sync'}[s]||'Sync')}
+async function syGet(c){
+  const r=await fetch(syUrl(c)+'?t='+Date.now(),{headers:syHdr(c),cache:'no-store'});
+  if(r.status===404)return{sha:null,text:null};
+  if(!r.ok)throw new Error('GitHub '+r.status);
+  const j=await r.json();
+  return{sha:j.sha,text:j.content?atob(j.content.replace(/\s/g,'')):null};
+}
+async function syPut(c,text,sha){
+  const r=await fetch(syUrl(c),{method:'PUT',headers:{...syHdr(c),'Content-Type':'application/json'},body:JSON.stringify({message:'sync',content:btoa(text),...(sha?{sha}:{})})});
+  if(r.status===409||r.status===422)return{conflict:true};
+  if(!r.ok)throw new Error('GitHub '+r.status);
+  return{sha:(await r.json()).content.sha};
+}
+function syLater(){clearTimeout(syTimer);syTimer=setTimeout(()=>syncNow(),1500)}
+const readWith=async rv=>JSON.parse(dec.decode(await open(mk,rv)));
+async function syncNow(manual){
+  const c=syCfg();if(!c||!D||!mk)return;
+  if(syBusy){syAgain=true;return}
+  syBusy=true;st('busy');
+  try{
+    let done=false;
+    for(let n=0;n<5&&!done;n++){
+      const r=await syGet(c),m=syMeta(),dirty=m.dirty||!m.sha;
+      if(r.sha&&r.sha!==m.sha){                       // online c'è qualcosa di nuovo: unisco
+        const rv=JSON.parse(r.text);let Dr;
+        try{Dr=await readWith(rv)}catch(e){throw new Error('chiave')}
+        stamp();D=mergeD(D,Dr);defaults();
+        if((rv.wm||0)>(V.wm||0)){V.s=rv.s;V.w=rv.w;V.r=rv.r;V.wm=rv.wm;salt=unb64(rv.s)}
+        resetBase();await save(true);render();
+        if(!dirty){setMeta({sha:r.sha,dirty:false});done=true;break}   // niente di mio da caricare
+        setMeta({...m,dirty:true});
+      }else if(r.sha&&!dirty){done=true;break}
+      const x=await syPut(c,JSON.stringify(V),r.sha||undefined);
+      if(x.conflict)continue;                          // nel frattempo l'altro ha salvato: riprovo
+      setMeta({sha:x.sha,dirty:false});done=true;
+    }
+    if(!done)throw new Error('occupato');
+    syMsg='';st('ok');
+  }catch(e){setMeta({...syMeta(),dirty:true});syMsg=syWhy(e);st('err');if(manual)alert(syMsg)}
+  finally{syBusy=false;if(syAgain){syAgain=false;syLater()}}
+}
+async function syLocked(){   // schermata di blocco: se online ci sono dati più nuovi e qui non ho modifiche, li scarico
+  const c=syCfg();if(!c||D)return;
+  try{
+    const m=syMeta(),r=await syGet(c);
+    if(r.sha&&r.text&&r.sha!==m.sha&&!m.dirty){V=JSON.parse(r.text);store.set(r.text);setMeta({sha:r.sha,dirty:false});setMode('login')}
+  }catch(e){}
+}
+function syConfig(after){
+  ask('Collega la sincronizzazione',[
+    {k:'o',l:'Il tuo nome utente GitHub',v:'',r:1},
+    {k:'r',l:'Nome del repository privato dei dati',v:'portafoglio-dati',r:1},
+    {k:'t',l:'Token di accesso',t:'password',v:'',r:1}
+  ],o=>{jset('sync',{owner:o.o.trim(),repo:o.r.trim(),token:o.t.trim()});setMeta({});after()});
+}
+function syLink(){   // secondo dispositivo: scarico il portafoglio che c'è già online
+  syConfig(async()=>{
+    try{
+      const r=await syGet(syCfg());
+      if(!r.text){alert('Online non ci sono ancora dati. Prima apri il portafoglio sul primo dispositivo e collegalo, poi riprova qui.');return}
+      V=JSON.parse(r.text);store.set(r.text);setMeta({sha:r.sha,dirty:false});setMode('login');st('ok');
+    }catch(e){alert(syWhy(e))}
+  });
+}
+function syStart(){st(syCfg()?'ok':'off');syncNow()}
+$('#sl').onclick=syLink;
+setInterval(()=>{if(D&&!document.hidden)syncNow()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)D?syncNow():syLocked()});
+window.addEventListener('online',()=>{if(D)syncNow()});
+st(syCfg()?'ok':'off');syLocked();
+if(window.native)$('#bkb').hidden=false;
+
+let it;function idle(){clearTimeout(it);it=setTimeout(()=>location.reload(),5*60*1000)}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(D)idle()}));
+
+/* ---------- Calcoli ---------- */
+const rem=i=>i.amount-i.pay.reduce((s,p)=>s+p.amount,0);
+function tot(u='9999'){
+  let w=0,c=0,d=0,g=0;(D.goals||[]).forEach(o=>o.moves.forEach(m=>{if(m.date<=u)g+=m.amount}));
+  D.wallet.forEach(a=>a.moves.forEach(m=>{if(m.date<=u)w+=m.amount}));
+  D.items.forEach(i=>{
+    if(i.date>u)return;
+    const r=i.amount-i.pay.filter(p=>p.date<=u).reduce((s,p)=>s+p.amount,0);
+    if(i.dir==='c')c+=r;else d+=r;
+  });
+  return{w,c,d,g,net:w+g+c-d};
+}
+function events(ym){
+  const e=[];
+  D.items.forEach(i=>{
+    if(i.date.startsWith(ym))e.push({d:i.date,tag:i.dir==='c'?'Prestito a '+i.person:'Prestito da '+i.person,sub:i.note,a:i.amount,k:'n',dl:i.lk?(i.dir==='c'?-i.amount:i.amount):0});
+    i.pay.forEach(p=>{if(p.date.startsWith(ym))e.push({d:p.date,tag:i.dir==='c'?i.person+' ti ha restituito':'Hai restituito a '+i.person,sub:p.n||i.note,a:p.amount,k:i.dir==='c'?'g':'r',dl:p.lk?(i.dir==='c'?p.amount:-p.amount):0})});
+  });
+  D.wallet.forEach(a=>a.moves.forEach(m=>{if(m.date.startsWith(ym)&&!m.tr)e.push({d:m.date,tag:(m.amount>=0?'Entrata':'Uscita')+' · '+a.name,sub:m.note,a:Math.abs(m.amount),k:m.amount>=0?'g':'r',dl:m.amount})}));
+  (D.goals||[]).forEach(o=>o.moves.forEach(m=>{if(m.date.startsWith(ym))e.push({d:m.date,tag:(m.amount>=0?'Spostati in ':'Ripresi da ')+o.name,sub:m.note,a:Math.abs(m.amount),k:'n',dl:0})}));
+  return e.sort((a,b)=>b.d.localeCompare(a.d));
+}
+
+/* ---------- Schermate ---------- */
+function stats(t){return`<div class="stats">
+<div class="st"><small>Disponibile</small><b class="c3">${eur(t.w)}</b></div>${t.g?`<div class="st"><small>Da parte</small><b class="c4">${eur(t.g)}</b></div>`:''}
+<div class="st"><small>Mi devono</small><b class="c1">${eur(t.c)}</b></div>
+<div class="st"><small>Devo</small><b class="c2">${eur(t.d)}</b></div></div>`}
+
+/* Un debito/credito resta finché non è sistemato; una volta sistemato resta fino a fine mese */
+const lastPay=i=>i.pay.reduce((m,p)=>p.date>m?p.date:m,'');
+const vis=i=>Math.abs(rem(i))>.005||lastPay(i).slice(0,7)>=today().slice(0,7);
+
+/* Grafico del mese: parte dal totale di fine mese scorso, un punto per ogni movimento */
+const eur0=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(n));
+let CH=[];
+function chart(ym){
+  const[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate();
+  const pe=new Date(y,m-2,1),pym=pe.getFullYear()+'-'+String(pe.getMonth()+1).padStart(2,'0');
+  const ev=events(ym).filter(e=>e.dl).sort((a,b)=>a.d.localeCompare(b.d));
+  if(!ev.length)return'<div class="empty">Nessuna entrata o uscita in questo mese: il grafico parte con la prima.</div>';
+  const t0=tot(pym+'-31'),start=t0.w+t0.g;
+  CH=[{x:0,y:start,s:1}];
+  let run=start;const cnt={},seen={};ev.forEach(e=>cnt[e.d]=(cnt[e.d]||0)+1);
+  ev.forEach(e=>{run+=e.dl;const k=seen[e.d]=(seen[e.d]||0)+1;CH.push({x:+e.d.slice(8)-1+(k-.5)/cnt[e.d],y:run,e})});
+  const W=700,H=270,L=66,R=16,T=14,B=30,ys=CH.map(p=>p.y);
+  let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<1){lo-=1;hi+=1}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
+  const X=v=>L+v/dim*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let d=`M${X(CH[0].x)},${Y(CH[0].y)}`;
+  for(let i=1;i<CH.length;i++){const a=CH[i-1],b=CH[i],mx=(X(a.x)+X(b.x))/2;d+=`C${mx},${Y(a.y)} ${mx},${Y(b.y)} ${X(b.x)},${Y(b.y)}`}
+  const last=CH[CH.length-1],area=d+`L${X(last.x)},${H-B}L${X(0)},${H-B}Z`;
+  let g='';
+  for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${eur0(v)}</text>`}
+  [1,5,10,15,20,25,dim].filter((v,i,a)=>v<=dim&&a.indexOf(v)===i).forEach(v=>{g+=`<text x="${X(v-.5)}" y="${H-8}" text-anchor="middle">${v}</text>`});
+  const col={g:'var(--ac)',r:'var(--db)',n:'var(--cr)'};
+  const dots=CH.map((p,i)=>p.s?`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" style="fill:var(--card);stroke:var(--ac);stroke-width:2.5"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="14" style="fill:transparent"/>`:`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" style="fill:${p.e.dl>0?col.g:p.e.dl<0?col.r:col.n};stroke:var(--card);stroke-width:2"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="14" style="fill:transparent"/>`).join('');
+  return`<div class="chw" id="chw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quanto hai durante il mese"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9d8a" stop-opacity=".25"/><stop offset="1" stop-color="#0f9d8a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#gr)"/><path d="${d}" fill="none" style="stroke:var(--ac)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg><div class="tip" id="tip" hidden></div></div>`;
+}
+function showTip(e){
+  const t=$('#tip'),c=$('#chw');if(!t||!c)return;
+  const el=e.target.closest&&e.target.closest('[data-i]');
+  if(!el){t.hidden=true;return}
+  const p=CH[el.dataset.i],r=el.getBoundingClientRect(),cr=c.getBoundingClientRect();
+  t.innerHTML=p.s?`<b>Inizio mese</b><br>Hai ${eur(p.y)}<br><small>Riparte da com'è finito il mese scorso</small>`
+    :`<b>${fd(p.e.d)}</b><br>${esc(p.e.tag)}${p.e.sub?'<br><small>'+esc(p.e.sub)+'</small>':''}<br>${p.e.dl?`<b>${p.e.dl>0?'+':'−'}${eur(Math.abs(p.e.dl))}</b> <small>· hai ${eur(p.y)}</small>`:`<b>${eur(p.e.a)}</b> <small>· non cambia quello che hai (${eur(p.y)})</small>`}`;
+  t.hidden=false;
+  t.style.left=Math.max(90,Math.min(cr.width-90,r.left+r.width/2-cr.left))+'px';
+  t.style.top=(r.top-cr.top)+'px';
+}
+document.addEventListener('mouseover',showTip);document.addEventListener('click',showTip);
+
+/* ---------- Obiettivi (come i "vault" di Revolut) ---------- */
+function norm(){
+  defaults();
+  /* pagamenti registrati con le versioni vecchie: il movimento sul conto era separato e si vedeva due volte */
+  D.items.forEach(i=>i.pay.forEach(p=>{
+    if(p.lk)return;
+    const c=i.dir==='c',note=(c?'Incasso da ':'Pagamento a ')+i.person;
+    for(const a of D.wallet){
+      const m=a.moves.find(x=>!x.tr&&x.date===p.date&&x.note===note&&Math.abs(x.amount-(c?p.amount:-p.amount))<.005);
+      if(m){m.tr=1;p.lk={a:a.id,m:m.id};break}
+    }
+  }));
+}
+const CC=['#ef5d4a','#f59e0b','#0f9d8a','#3b6fe0','#8b5cf6'];
+const gbal=o=>o.moves.reduce((s,m)=>s+m.amount,0);
+const abal=a=>a.moves.reduce((s,m)=>s+m.amount,0);
+const catOpts=()=>D.cats.map((n,i)=>[String(i+1),(i+1)+' · '+esc(n)]);
+const ico=s=>{s=(s||'').trim();if(!s)return'🎯';try{return[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(s)][0].segment}catch(e){return[...s][0]}};
+
+function goals(){
+  const t=tot(),gs=D.goals.filter(o=>!o.arch),pct=t.w+t.g>0?Math.max(0,Math.min(100,t.g/(t.w+t.g)*100)):0;
+  const card=o=>{
+    const b=gbal(o),p=o.target>0?Math.min(100,b/o.target*100):0;
+    return`<div class="gc" style="--gc:${CC[(o.cat||1)-1]}"><div class="gt"><span class="gi">${esc(o.emoji||'🎯')}</span>
+<div class="gn"><b>${esc(o.name)}</b><small>${o.target>0?Math.round(p)+'% di '+eur(o.target):'Senza traguardo'}</small></div>
+<button class="x" data-act="editGoal" data-id="${o.id}" title="Modifica">✎</button></div>
+<div class="gb">${eur(b)}</div>${o.target>0?`<div class="bar" style="max-width:none"><i style="width:${p}%;background:var(--gc)"></i></div>`:''}
+<div class="ga"><button class="sm" data-act="moveGoal" data-id="${o.id}">Sposta</button>${o.target>0&&b>=o.target?'<span class="chip c3">Raggiunto</span>':''}<button class="x" data-act="delGoal" data-id="${o.id}" title="Elimina">✕</button></div></div>`;
+  };
+  return`<div class="hero"><small>Disponibile da spendere</small><div class="big">${eur(t.w)}</div>
+<div class="split"><i style="width:${pct}%"></i></div><small>${eur(t.g)} messi da parte in ${gs.length} obiettiv${gs.length===1?'o':'i'}</small></div>
+<div class="acts" style="margin-top:14px"><button class="p" data-act="addGoal" data-id="1">+ Nuovo obiettivo</button><button data-act="moveGoal">⇄ Sposta soldi</button></div>`
+  +D.cats.map((n,i)=>{
+    const l=gs.filter(o=>(o.cat||1)===i+1),sum=l.reduce((s,o)=>s+gbal(o),0);
+    return`<div class="ch2"><span class="dotc" style="background:${CC[i]}"></span><b>${esc(n)}</b><small>${l.length?eur(sum):''}</small><span class="sp"></span>
+<button class="x" data-act="renCat" data-id="${i}" title="Rinomina la lista">✎</button><button class="x" data-act="addGoal" data-id="${i+1}" title="Aggiungi un obiettivo">＋</button></div>
+${l.length?`<div class="gg">${l.map(card).join('')}</div>`:'<div class="gz">Lista vuota: aggiungi un obiettivo con il +.</div>'}`;
+  }).join('');
+}
+
+function moveGoal(id){
+  const gs=D.goals.filter(o=>!o.arch);
+  if(!gs.length)return alert('Crea prima un obiettivo.');
+  if(!D.wallet.length)return alert('Aggiungi prima un conto in "I miei soldi".');
+  ask('Sposta soldi',[
+    {k:'t',l:'Direzione',o:[['in','Dal conto all\'obiettivo'],['out','Dall\'obiettivo al conto']]},
+    {k:'g',l:'Obiettivo',o:gs.map(o=>[o.id,esc(o.name)+' ('+eur(gbal(o))+')']),s:id},
+    {k:'c',l:'Conto',o:D.wallet.map(a=>[a.id,esc(a.name)+' ('+eur(abal(a))+')'])},
+    {k:'a',l:'Importo (€)',t:'number',v:'',r:1},{k:'d',l:'Data',t:'date',v:today(),r:1}
+  ],o=>{
+    const a=num(o.a),g=gs.find(x=>x.id===o.g),ac=D.wallet.find(x=>x.id===o.c),inn=o.t==='in';
+    if(!(a>0)||!g||!ac)return;
+    if(inn&&a>abal(ac)+.005)return'Sul conto "'+ac.name+'" ci sono solo '+eur(abal(ac))+'.';
+    if(!inn&&a>gbal(g)+.005)return'In "'+g.name+'" ci sono solo '+eur(gbal(g))+'.';
+    ac.moves.push({id:uid(),amount:inn?-a:a,date:o.d,note:(inn?'Spostati in ':'Ripresi da ')+g.name,tr:1});
+    g.moves.push({id:uid(),amount:inn?a:-a,date:o.d,note:ac.name});
+    commit();
+  });
+}
+
+function home(){
+  const t=tot(),ym=today().slice(0,7),n=events(ym).length;
+  const open=D.items.filter(i=>Math.abs(rem(i))>.005).sort((a,b)=>Math.abs(rem(b))-Math.abs(rem(a))).slice(0,5);
+  return`<div class="hero"><small>Patrimonio netto (conti e obiettivi, più i crediti, meno i debiti)</small><div class="big">${eur(t.net)}</div></div>
+${stats(t)}
+<h2 style="margin-top:6px">Quanto ho: ${MN[+ym.slice(5)-1]}</h2><div class="pl" style="margin:-4px 2px 10px">Soldi veri, sui conti e negli obiettivi. Un prestito conta solo quando i soldi escono o rientrano.</div>${chart(ym)}
+<div class="acts" style="margin-top:14px"><button class="p" data-act="addc">+ Mi deve dei soldi</button><button data-act="addd">+ Devo dei soldi</button><button data-act="tab" data-id="wallet">+ Entrata / uscita</button></div>
+<h2>Da sistemare</h2>
+${open.length?`<div class="grp">${open.map(i=>`<div class="it"><div><b>${esc(i.person)}</b> <small>${i.dir==='c'?'ti deve':'devi'}</small><br><small>${esc(i.note||fd(i.date))}</small></div><b class="${i.dir==='c'?'c1':'c2'}">${eur(rem(i))}</b></div>`).join('')}</div>`:'<div class="empty">Nessun credito o debito aperto.</div>'}
+<h2>${MN[+ym.slice(5)-1]}</h2>
+<div class="empty">${n?`${n} moviment${n===1?'o':'i'} questo mese. A fine mese restano nel calendario.`:'Ancora nessun movimento questo mese.'}<br><br><button class="sm" data-act="tab" data-id="cal">Apri il calendario</button></div>${V&&!V.r?'<div class="empty" style="margin-top:14px">Se dimentichi la password non potrai più aprire i tuoi dati.<br><br><button class="sm" data-act="rec">Crea la chiave di recupero</button></div>':''}`;
+}
+
+function people(){
+  const by={};
+  D.items.filter(vis).forEach(i=>{const k=i.person.trim().toLowerCase();(by[k]??={name:i.person.trim(),it:[]}).it.push(i)});
+  const gs=Object.values(by).map(g=>{
+    g.net=g.it.reduce((s,i)=>s+(i.dir==='c'?1:-1)*rem(i),0);
+    g.it.sort((a,b)=>(rem(b)>.005)-(rem(a)>.005)||b.date.localeCompare(a.date));return g;
+  }).sort((a,b)=>Math.abs(b.net)-Math.abs(a.net));
+  const bar=`<div class="acts"><button class="p" data-act="addc">+ Mi deve dei soldi</button><button data-act="addd">+ Devo dei soldi</button></div><div class="pl" style="margin:8px 2px 0">Finché non è sistemato, un debito o credito resta qui. Una volta saldato resta fino a fine mese, poi lo trovi nel calendario.</div>`;
+  if(!gs.length)return bar+'<div class="empty" style="margin-top:12px">Qui comparirà chi ti deve soldi e a chi li devi tu.</div>';
+  return bar+gs.map(g=>`<div class="grp" style="margin-top:14px"><div class="gh"><span>${esc(g.name)}</span>
+<span class="chip ${Math.abs(g.net)<.005?'c3':g.net>0?'c1':'c2'}">${Math.abs(g.net)<.005?'in pari':g.net>0?'ti deve '+eur(g.net):'devi '+eur(-g.net)}</span></div>
+${g.it.map(i=>{const r=rem(i),pct=Math.min(100,(i.amount-r)/i.amount*100);return`<div class="it"><div>
+<b class="${i.dir==='c'?'c1':'c2'}">${eur(r)}</b> <small>di ${eur(i.amount)} · ${i.dir==='c'?'ti deve':'devi'} · ${fd(i.date)}${i.note?' · '+esc(i.note):''}</small>
+<div class="bar"><i style="width:${pct}%"></i></div>
+${i.pay.length?`<div class="pl">${i.pay.map(p=>`${fd(p.date)}: ${eur(p.amount)}${p.n?' · '+esc(p.n):''} <button class="x" style="padding:0 4px" data-act="delPay" data-id="${i.id}" data-p="${p.id}">✕</button>`).join('<br>')}</div>`:''}
+</div><div class="ia">${r>.005?`<button class="sm" data-act="pay" data-id="${i.id}">Pagamento</button>`:r<-.005?'<span class="chip c2">Pagato in più</span>':'<span class="chip c3">Saldato</span>'}<button class="x" data-act="delItem" data-id="${i.id}" title="Elimina">✕</button></div></div>`}).join('')}</div>`).join('');
+}
+
+function wallet(){
+  const t=tot();
+  return`<div class="hero"><small>Disponibile sui conti</small><div class="big">${eur(t.w)}</div>${t.g?`<small>più ${eur(t.g)} messi da parte negli obiettivi</small>`:''}</div>
+<div class="acts" style="margin-top:14px"><button class="p" data-act="addAcc">+ Nuovo conto o salvadanaio</button></div>
+${D.wallet.map(a=>{const b=a.moves.reduce((s,m)=>s+m.amount,0);return`<div class="grp" style="margin-top:14px"><div class="gh"><span>${esc(a.name)}</span><span><b class="c3">${eur(b)}</b> <button class="sm" data-act="addMove" data-id="${a.id}">+ Movimento</button> <button class="x" data-act="delAcc" data-id="${a.id}" title="Elimina conto">✕</button></span></div>
+${[...a.moves].sort((x,y)=>y.date.localeCompare(x.date)).slice(0,8).map(m=>`<div class="ev"><span>${esc(m.note||(m.amount>=0?'Entrata':'Uscita'))}<small>${fd(m.date)}</small></span><span><b class="${m.amount>=0?'g':'r'}">${m.amount>=0?'+':'−'}${eur(Math.abs(m.amount))}</b> <button class="x" data-act="delMove" data-id="${a.id}" data-p="${m.id}">✕</button></span></div>`).join('')||'<div class="ev"><small>Nessun movimento</small></div>'}</div>`}).join('')}`;
+}
+
+function cal(){
+  const now=today().slice(0,7);
+  let h=`<div class="yr"><button data-act="py" aria-label="Anno precedente">‹</button><b>${cy}</b><button data-act="ny" aria-label="Anno successivo">›</button></div><div class="grid">`;
+  MN.forEach((m,i)=>{
+    const ym=cy+'-'+String(i+1).padStart(2,'0'),n=events(ym).length,fut=ym>now;
+    h+=`<button class="mt ${ym===now?'cur':''} ${fut?'fut':''} ${sel===ym?'sel':''}" data-act="sel" data-id="${ym}"><span>${m}</span>${ym===now?'<i>Adesso</i>':''}<small>${n} moviment${n===1?'o':'i'}</small>${fut?'':`<b>${eur(tot(ym+'-31').w+tot(ym+'-31').g)}</b>`}</button>`;
+  });
+  h+='</div>';
+  if(sel){
+    const t=tot(sel+'-31'),ev=events(sel);
+    h+=`<h2>${MN[+sel.slice(5)-1]} ${sel.slice(0,4)}: situazione a fine mese</h2>${stats(t)}
+<h2>Quanto ho: andamento del mese</h2>${chart(sel)}
+<h2>Movimenti</h2>
+<div class="grp">${ev.length?ev.map(e=>`<div class="ev"><span>${esc(e.tag)}<small>${fd(e.d)}${e.sub?' · '+esc(e.sub):''}</small></span><b class="${e.k}">${eur(e.a)}</b></div>`).join(''):'<div class="ev"><small>Nessun movimento in questo mese.</small></div>'}</div>`;
+  }
+  return h;
+}
+
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===tab));
+  $('#ppl').innerHTML=[...new Set(D.items.map(i=>i.person.trim()))].map(p=>`<option value="${esc(p)}">`).join('');
+  $('#v').innerHTML={home,people,wallet,goals,cal}[tab]();
+}
+const commit=async()=>{await save();render()};
+
+/* ---------- Finestre di inserimento ---------- */
+function ask(title,fields,ok){
+  const d=$('#dlg');
+  d.innerHTML=`<form method="dialog"><h3>${title}</h3>${fields.map(f=>`<label>${f.l}${f.o?`<select name="${f.k}">${f.o.map(o=>`<option value="${o[0]}"${o[0]===f.s?' selected':''}>${o[1]}</option>`).join('')}</select>`:`<input name="${f.k}" type="${f.t||'text'}" ${f.t==='number'?'step="0.01" min="0.01"':''} ${f.dl?'list="ppl"':''} value="${esc(f.v)}" ${f.r?'required':''} autocomplete="off">`}</label>`).join('')}<div class="err" id="de"></div><div class="row"><button type="button" class="g" onclick="$('#dlg').close()">Annulla</button><button class="p">Salva</button></div></form>`;
+  d.querySelector('form').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));const r=ok(o);if(r){$('#de').textContent=r;return}d.close()};
+  d.showModal();
+}
+function addItem(dir){
+  const c=dir==='c';
+  const opts=D.wallet.map(a=>['w'+a.id,(c?'Escono da: ':'Entrano in: ')+esc(a.name)+' ('+eur(a.moves.reduce((s,m)=>s+m.amount,0))+')']);
+  opts.push(['n','Non toccare i miei soldi, lo segno solo qui']);
+  ask(c?'Qualcuno ti deve dei soldi':'Devi dei soldi a qualcuno',[
+    {k:'p',l:'Chi',v:'',r:1,dl:1},{k:'a',l:'Quanto (€)',t:'number',v:'',r:1},
+    {k:'d',l:'Data',t:'date',v:today(),r:1},{k:'n',l:'Nota (facoltativa)',v:''},
+    {k:'w',l:c?'Da dove sono usciti i soldi?':'Dove sono entrati i soldi?',o:opts}
+  ],o=>{
+    const a=num(o.a);if(!(a>0&&o.p.trim()))return;
+    const it={id:uid(),dir,person:o.p.trim(),amount:a,date:o.d,note:o.n.trim(),pay:[]};
+    const ac=o.w[0]==='w'?D.wallet.find(x=>x.id===o.w.slice(1)):null;
+    if(ac){const m={id:uid(),amount:c?-a:a,date:o.d,note:(c?'Prestito a ':'Prestito da ')+it.person,tr:1};ac.moves.push(m);it.lk={a:ac.id,m:m.id}}
+    D.items.push(it);tab='people';commit();
+  });
+}
+const find=id=>D.items.find(x=>x.id===id),acc=id=>D.wallet.find(x=>x.id===id);
+const unlink=l=>{if(!l)return;const a=acc(l.a);if(a)a.moves=a.moves.filter(m=>m.id!==l.m)};
+const A={
+  tab:id=>{tab=id;render()},py:()=>{cy--;render()},ny:()=>{cy++;render()},sel:id=>{sel=sel===id?null:id;render()},
+  addc:()=>addItem('c'),addd:()=>addItem('d'),
+  pay:id=>{
+    const i=find(id),c=i.dir==='c',pn=i.person.trim().toLowerCase();
+    const opp=D.items.filter(x=>x.dir!==i.dir&&x.person.trim().toLowerCase()===pn&&rem(x)>.005);
+    const av=opp.reduce((s,x)=>s+rem(x),0);
+    const opts=D.wallet.map(a=>['w'+a.id,(c?'Aggiungili a: ':'Toglili da: ')+esc(a.name)+' ('+eur(a.moves.reduce((s,m)=>s+m.amount,0))+')']);
+    if(av>.005)opts.push(['o',(c?'Compensa con quello che devo a ':'Compensa con quello che mi deve ')+esc(i.person)+' ('+eur(av)+')']);
+    opts.push(['n','Non toccare altro, lo segno solo qui']);
+    ask((c?'Incasso da ':'Pagamento a ')+esc(i.person),[
+      {k:'a',l:'Importo (€)',t:'number',v:rem(i).toFixed(2),r:1},
+      {k:'d',l:'Data',t:'date',v:today(),r:1},
+      {k:'w',l:c?'Dove vanno questi soldi?':'Da dove li prendi?',o:opts}
+    ],o=>{
+      const a=num(o.a),w=o.w;if(!(a>0))return;
+      if(a>rem(i)+.005)return'Questo importo supera quello che resta ('+eur(rem(i))+').';
+      if(w==='o'&&a>av+.005)return'Con '+i.person+' puoi compensare al massimo '+eur(av)+'.';
+      const note=w==='o'?'compensazione':undefined;
+      const pp={id:uid(),amount:a,date:o.d,n:note};i.pay.push(pp);
+      if(w==='o'){let left=a;opp.sort((x,y)=>x.date.localeCompare(y.date)).forEach(x=>{const t=Math.min(left,rem(x));if(t>.005){x.pay.push({id:uid(),amount:t,date:o.d,n:'compensazione'});left-=t}})}
+      else if(w[0]==='w'){const ac=acc(w.slice(1));if(ac){const m={id:uid(),amount:c?a:-a,date:o.d,note:(c?'Incasso da ':'Pagamento a ')+i.person,tr:1};ac.moves.push(m);pp.lk={a:ac.id,m:m.id}}}
+      commit();
+    });
+  },
+  addAcc:()=>ask('Nuovo conto o salvadanaio',[{k:'n',l:'Nome',v:'',r:1},{k:'a',l:'Quanto c\'è dentro ora (€)',t:'number',v:'0',r:0}],o=>{const a={id:uid(),name:o.n.trim(),moves:[]};if(num(o.a)>0)a.moves.push({id:uid(),amount:num(o.a),date:today(),note:'Saldo iniziale'});D.wallet.push(a);commit()}),
+  addMove:id=>ask('Nuovo movimento · '+esc(acc(id).name),[{k:'t',l:'Tipo',o:[['1','Entrata'],['-1','Uscita']]},{k:'a',l:'Importo (€)',t:'number',v:'',r:1},{k:'d',l:'Data',t:'date',v:today(),r:1},{k:'n',l:'Nota (facoltativa)',v:''}],o=>{if(num(o.a)>0){acc(id).moves.push({id:uid(),amount:num(o.a)*+o.t,date:o.d,note:o.n.trim()});commit()}}),
+  delItem:id=>{if(confirm('Eliminare questa voce, i suoi pagamenti e i movimenti sui conti collegati?')){const i=find(id);[i.lk,...i.pay.map(p=>p.lk)].forEach(unlink);D.items=D.items.filter(x=>x.id!==id);commit()}},
+  delPay:(id,p)=>{if(confirm('Eliminare questo pagamento (e il movimento sul conto collegato)?')){const i=find(id);unlink((i.pay.find(x=>x.id===p)||{}).lk);i.pay=i.pay.filter(x=>x.id!==p);commit()}},
+  delMove:(id,p)=>{if(confirm('Eliminare questo movimento?')){const a=acc(id);a.moves=a.moves.filter(x=>x.id!==p);commit()}},
+  delAcc:id=>{if(confirm('Eliminare questo conto con tutti i suoi movimenti?')){D.wallet=D.wallet.filter(x=>x.id!==id);commit()}},
+  moveGoal:id=>moveGoal(id),
+  addGoal:c=>ask('Nuovo obiettivo',[{k:'n',l:'Nome',v:'',r:1},{k:'e',l:'Emoji',v:'🎯'},{k:'t',l:'Quanto vuoi mettere da parte (€, facoltativo)',t:'number',v:''},{k:'c',l:'Lista',o:catOpts(),s:String(c||1)}],
+    o=>{D.goals.push({id:uid(),name:o.n.trim(),emoji:ico(o.e),target:num(o.t),cat:+o.c,moves:[]});tab='goals';commit()}),
+  editGoal:id=>{const g=D.goals.find(x=>x.id===id);ask('Modifica obiettivo',[{k:'n',l:'Nome',v:g.name,r:1},{k:'e',l:'Emoji',v:g.emoji||'🎯'},{k:'t',l:'Quanto vuoi mettere da parte (€, facoltativo)',t:'number',v:g.target||''},{k:'c',l:'Lista',o:catOpts(),s:String(g.cat||1)}],
+    o=>{g.name=o.n.trim();g.emoji=ico(o.e);g.target=num(o.t);g.cat=+o.c;commit()})},
+  renCat:i=>ask('Rinomina la lista '+(+i+1),[{k:'n',l:'Nome',v:D.cats[i],r:1}],o=>{D.cats[i]=o.n.trim().slice(0,30);commit()}),
+  delGoal:id=>{const g=D.goals.find(x=>x.id===id);
+    if(Math.abs(gbal(g))>.005)return alert('In "'+g.name+'" ci sono ancora '+eur(gbal(g))+'. Prima riportali sul conto con "Sposta".');
+    if(confirm('Eliminare l\'obiettivo "'+g.name+'"?')){g.arch=true;commit()}},
+  sync:()=>{
+    const c=syCfg();
+    if(!c)return syConfig(()=>syncNow(true));
+    ask('Sincronizzazione',[{k:'a',l:'Archivio: '+esc(c.owner)+'/'+esc(c.repo)+(syMsg?' · '+esc(syMsg):''),o:[['now','Sincronizza adesso'],['off','Scollega questo dispositivo (i dati online restano)']]}],
+      o=>{if(o.a==='now')syncNow(true);else{localStorage.removeItem('sync');localStorage.removeItem('syncmeta');st('off')}});
+  },
+  bkdir:()=>window.native&&window.native.openBackups(),
+  lock:()=>location.reload(),
+  rec:()=>{if(V.r&&!confirm('Esiste già una chiave di recupero. Se ne crei una nuova, quella vecchia smette di funzionare. Continuare?'))return;makeRecovery()},
+  exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([store.get()||''],{type:'application/json'}));a.download='portafoglio-backup-'+today()+'.json';a.click()},
+  imp:()=>$('#file').click()
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&D){const{act,id,p}=b.dataset;A[act]?.(id,p)}});
+$('#file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const v=JSON.parse(await f.text());if(!v.s||!v.i||!v.d)throw 0;
+    if(confirm('Questo sostituisce i dati attuali con quelli del backup. Per aprirli servirà la password che avevi quando hai fatto il backup. Continuare?')){store.set(JSON.stringify(v));location.reload()}
+  }catch(x){alert('File di backup non valido.')}
+};
+</script>
+</body>
+</html>
