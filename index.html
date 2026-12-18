@@ -101,6 +101,38 @@ dialog input,dialog select{display:block;width:100%;margin-top:4px;padding:11px 
 .row{display:flex;gap:8px;margin-top:16px}.row button{flex:1;padding:12px;border-radius:10px;font-weight:600}
 .row .g{background:var(--bg)}.row .p{background:var(--ac);color:#fff}
 @media(prefers-reduced-motion:no-preference){.mt,.acts button{transition:transform .15s}.mt:active,.acts button:active{transform:scale(.97)}}
+*{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+.ic,.sh,#menub{display:none}
+.menu button{display:block;width:100%;text-align:left;padding:14px 12px;border-radius:12px;background:var(--bg);margin-bottom:8px;font-weight:600}
+@media(max-width:700px){
+  header{padding:14px 14px 4px;position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  header h1{font-size:19px}
+  .hb button:not(#syb):not(#menub){display:none}
+  #menub{display:inline-block;font-size:18px;line-height:1;padding:8px 14px}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;max-width:none;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:0;overflow:visible;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:11px;border-radius:10px;background:none!important;box-shadow:none!important}
+  nav button.on{color:var(--ac)}
+  .ic{display:block;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .lg{display:none}.sh{display:inline}
+  main{padding:10px 14px calc(96px + env(safe-area-inset-bottom))}
+  .hero{padding:20px 18px;border-radius:20px}
+  .hero .big{font-size:clamp(30px,10vw,44px)}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .st{padding:14px}.st b{font-size:19px}
+  .chw{padding:10px 6px 4px;border-radius:16px}
+  .chw text{font-size:12px}
+  .acts button,.sm{min-height:44px;padding:11px 14px}
+  .acts .p{flex:1 1 100%}
+  .x{min-width:40px;min-height:40px}
+  .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .mt{padding:10px}.mt span{font-size:14px}.mt small{font-size:11px}.mt b{font-size:13px}
+  .gg{grid-template-columns:1fr 1fr;gap:10px}.gc{padding:12px}.gb{font-size:20px}
+  .it{flex-wrap:wrap}.ev{padding:10px 12px}
+  input,select{font-size:16px}
+  dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
+  #lock{min-height:100dvh}
+}
 </style>
 </head>
 <body>
@@ -124,6 +156,7 @@ dialog input,dialog select{display:block;width:100%;margin-top:4px;padding:11px 
     <h1>Portafoglio</h1>
     <div class="hb">
       <button data-act="sync" id="syb">☁ Sync</button>
+      <button data-act="menu" id="menub" aria-label="Altro">⋯</button>
       <button data-act="bkdir" id="bkb" hidden>Backup automatici</button>
       <button data-act="rec">Chiave di recupero</button>
       <button data-act="exp">Salva backup</button>
@@ -132,11 +165,11 @@ dialog input,dialog select{display:block;width:100%;margin-top:4px;padding:11px 
     </div>
   </header>
   <nav>
-    <button data-act="tab" data-id="home">Panoramica</button>
-    <button data-act="tab" data-id="people">Persone</button>
-    <button data-act="tab" data-id="wallet">I miei soldi</button>
-    <button data-act="tab" data-id="goals">Obiettivi</button>
-    <button data-act="tab" data-id="cal">Calendario</button>
+    <button data-act="tab" data-id="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Panoramica</span></button>
+    <button data-act="tab" data-id="people"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 3.5 2.6 3.5 5"/></svg><span>Persone</span></button>
+    <button data-act="tab" data-id="wallet"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg><span class="lg">I miei soldi</span><span class="sh">Soldi</span></button>
+    <button data-act="tab" data-id="goals"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg><span>Obiettivi</span></button>
+    <button data-act="tab" data-id="cal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendario</span></button>
   </nav>
   <main id="v"></main>
 </div>
@@ -369,6 +402,8 @@ $('#sl').onclick=syLink;
 setInterval(()=>{if(D&&!document.hidden)syncNow()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)D?syncNow():syLocked()});
 window.addEventListener('online',()=>{if(D)syncNow()});
+let wasMob=window.matchMedia&&window.matchMedia('(max-width:700px)').matches;
+window.addEventListener('resize',()=>{const m=window.matchMedia&&window.matchMedia('(max-width:700px)').matches;if(m!==wasMob){wasMob=m;if(D)render()}});
 st(syCfg()?'ok':'off');syLocked();
 if(window.native)$('#bkb').hidden=false;
 
@@ -420,17 +455,18 @@ function chart(ym){
   CH=[{x:0,y:start,s:1}];
   let run=start;const cnt={},seen={};ev.forEach(e=>cnt[e.d]=(cnt[e.d]||0)+1);
   ev.forEach(e=>{run+=e.dl;const k=seen[e.d]=(seen[e.d]||0)+1;CH.push({x:+e.d.slice(8)-1+(k-.5)/cnt[e.d],y:run,e})});
-  const W=700,H=270,L=66,R=16,T=14,B=30,ys=CH.map(p=>p.y);
+  const mob=!!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches);
+  const W=mob?380:700,H=270,L=mob?58:66,R=mob?12:16,T=14,B=30,ys=CH.map(p=>p.y);
   let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<1){lo-=1;hi+=1}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
   const X=v=>L+v/dim*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   let d=`M${X(CH[0].x)},${Y(CH[0].y)}`;
   for(let i=1;i<CH.length;i++){const a=CH[i-1],b=CH[i],mx=(X(a.x)+X(b.x))/2;d+=`C${mx},${Y(a.y)} ${mx},${Y(b.y)} ${X(b.x)},${Y(b.y)}`}
   const last=CH[CH.length-1],area=d+`L${X(last.x)},${H-B}L${X(0)},${H-B}Z`;
   let g='';
-  for(let i=0;i<4;i++){const v=lo+(hi-lo)*i/3;g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${eur0(v)}</text>`}
-  [1,5,10,15,20,25,dim].filter((v,i,a)=>v<=dim&&a.indexOf(v)===i).forEach(v=>{g+=`<text x="${X(v-.5)}" y="${H-8}" text-anchor="middle">${v}</text>`});
+  const nt=mob?3:4;for(let i=0;i<nt;i++){const v=lo+(hi-lo)*i/(nt-1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${eur0(v)}</text>`}
+  (mob?[1,10,20,dim]:[1,5,10,15,20,25,dim]).filter((v,i,a)=>v<=dim&&a.indexOf(v)===i).forEach(v=>{g+=`<text x="${X(v-.5)}" y="${H-8}" text-anchor="middle">${v}</text>`});
   const col={g:'var(--ac)',r:'var(--db)',n:'var(--cr)'};
-  const dots=CH.map((p,i)=>p.s?`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" style="fill:var(--card);stroke:var(--ac);stroke-width:2.5"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="14" style="fill:transparent"/>`:`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" style="fill:${p.e.dl>0?col.g:p.e.dl<0?col.r:col.n};stroke:var(--card);stroke-width:2"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="14" style="fill:transparent"/>`).join('');
+  const dots=CH.map((p,i)=>p.s?`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" style="fill:var(--card);stroke:var(--ac);stroke-width:2.5"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${mob?18:14}" style="fill:transparent"/>`:`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" style="fill:${p.e.dl>0?col.g:p.e.dl<0?col.r:col.n};stroke:var(--card);stroke-width:2"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${mob?18:14}" style="fill:transparent"/>`).join('');
   return`<div class="chw" id="chw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quanto hai durante il mese"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9d8a" stop-opacity=".25"/><stop offset="1" stop-color="#0f9d8a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#gr)"/><path d="${d}" fill="none" style="stroke:var(--ac)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg><div class="tip" id="tip" hidden></div></div>`;
 }
 function showTip(e){
@@ -642,12 +678,15 @@ const A={
       o=>{if(o.a==='now')syncNow(true);else{localStorage.removeItem('sync');localStorage.removeItem('syncmeta');st('off')}});
   },
   bkdir:()=>window.native&&window.native.openBackups(),
+  menu:()=>{const d=$('#dlg');
+    d.innerHTML='<h3>Altro</h3><div class="menu">'+[['rec','Chiave di recupero'],['exp','Salva backup'],['imp','Importa un backup'],...(window.native?[['bkdir','Backup automatici']]:[]),['lock','Blocca']].map(x=>`<button data-act="${x[0]}">${x[1]}</button>`).join('')+'</div><div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Chiudi</button></div>';
+    d.showModal()},
   lock:()=>location.reload(),
   rec:()=>{if(V.r&&!confirm('Esiste già una chiave di recupero. Se ne crei una nuova, quella vecchia smette di funzionare. Continuare?'))return;makeRecovery()},
   exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([store.get()||''],{type:'application/json'}));a.download='portafoglio-backup-'+today()+'.json';a.click()},
   imp:()=>$('#file').click()
 };
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&D){const{act,id,p}=b.dataset;A[act]?.(id,p)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&D){const{act,id,p}=b.dataset;A[act]?.(id,p);if(b.closest('.menu'))$('#dlg').close()}});
 $('#file').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const v=JSON.parse(await f.text());if(!v.s||!v.i||!v.d)throw 0;
