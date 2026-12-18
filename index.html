@@ -133,6 +133,10 @@ button{touch-action:manipulation}
   dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
   #lock{min-height:100dvh}
 }
+.yb{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--sh);margin-bottom:14px;border-left:4px solid var(--ac)}
+.yb small{display:block;color:var(--mut);font-size:12.5px}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.sr:last-child{border:0}.sr small{display:block;color:var(--mut);font-size:12px}.sv{text-align:right}
 </style>
 </head>
 <body>
@@ -356,6 +360,7 @@ async function syncNow(manual){
     let done=false;
     for(let n=0;n<5&&!done;n++){
       const r=await syGet(c),m=syMeta(),dirty=m.dirty||!m.sha;
+      if(!D||!mk)return;                              // nel frattempo l'app si è bloccata
       if(r.sha&&r.sha!==m.sha){                       // online c'è qualcosa di nuovo: unisco
         const rv=JSON.parse(r.text);let Dr;
         try{Dr=await readWith(rv)}catch(e){throw new Error('chiave')}
@@ -400,7 +405,21 @@ function syLink(){   // secondo dispositivo: scarico il portafoglio che c'è gi�
 function syStart(){st(syCfg()?'ok':'off');syncNow()}
 $('#sl').onclick=syLink;
 setInterval(()=>{if(D&&!document.hidden)syncNow()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)D?syncNow():syLocked()});
+/* Blocco automatico: quando lasci l'app (es. torni alla Home dell'iPhone) i dati escono dalla memoria e serve di nuovo la password */
+let noLockUntil=0;
+const grace=()=>{noLockUntil=Date.now()+120000};
+const isIOS=()=>typeof navigator!=='undefined'&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+function autoLockOn(){let v=null;try{v=localStorage.getItem('autolock')}catch(e){}return v===null?isIOS():v==='1'}
+function lockNow(){
+  if(!D||Date.now()<noLockUntil)return;
+  clearTimeout(syTimer);
+  D=null;mk=null;mkRaw=null;key=null;base={};
+  try{$('#dlg').close()}catch(e){}
+  $('#v').innerHTML='';$('#app').hidden=true;$('#lock').hidden=false;
+  setMode('login');
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(autoLockOn())lockNow();return}D?syncNow():syLocked()});
+window.addEventListener('pagehide',()=>{if(autoLockOn())lockNow()});
 window.addEventListener('online',()=>{if(D)syncNow()});
 let wasMob=window.matchMedia&&window.matchMedia('(max-width:700px)').matches;
 window.addEventListener('resize',()=>{const m=window.matchMedia&&window.matchMedia('(max-width:700px)').matches;if(m!==wasMob){wasMob=m;if(D)render()}});
@@ -445,7 +464,7 @@ const vis=i=>Math.abs(rem(i))>.005||lastPay(i).slice(0,7)>=today().slice(0,7);
 
 /* Grafico del mese: parte dal totale di fine mese scorso, un punto per ogni movimento */
 const eur0=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(n));
-let CH=[];
+let CH=[],CHY=[];
 function chart(ym){
   const[y,m]=ym.split('-').map(Number),dim=new Date(y,m,0).getDate();
   const pe=new Date(y,m-2,1),pym=pe.getFullYear()+'-'+String(pe.getMonth()+1).padStart(2,'0');
@@ -467,14 +486,15 @@ function chart(ym){
   (mob?[1,10,20,dim]:[1,5,10,15,20,25,dim]).filter((v,i,a)=>v<=dim&&a.indexOf(v)===i).forEach(v=>{g+=`<text x="${X(v-.5)}" y="${H-8}" text-anchor="middle">${v}</text>`});
   const col={g:'var(--ac)',r:'var(--db)',n:'var(--cr)'};
   const dots=CH.map((p,i)=>p.s?`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" style="fill:var(--card);stroke:var(--ac);stroke-width:2.5"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${mob?18:14}" style="fill:transparent"/>`:`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" style="fill:${p.e.dl>0?col.g:p.e.dl<0?col.r:col.n};stroke:var(--card);stroke-width:2"/><circle class="dot" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${mob?18:14}" style="fill:transparent"/>`).join('');
-  return`<div class="chw" id="chw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quanto hai durante il mese"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9d8a" stop-opacity=".25"/><stop offset="1" stop-color="#0f9d8a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#gr)"/><path d="${d}" fill="none" style="stroke:var(--ac)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg><div class="tip" id="tip" hidden></div></div>`;
+  return`<div class="chw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quanto hai durante il mese"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9d8a" stop-opacity=".25"/><stop offset="1" stop-color="#0f9d8a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#gr)"/><path d="${d}" fill="none" style="stroke:var(--ac)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg><div class="tip" id="tip" hidden></div></div>`;
 }
 function showTip(e){
-  const t=$('#tip'),c=$('#chw');if(!t||!c)return;
   const el=e.target.closest&&e.target.closest('[data-i]');
-  if(!el){t.hidden=true;return}
-  const p=CH[el.dataset.i],r=el.getBoundingClientRect(),cr=c.getBoundingClientRect();
-  t.innerHTML=p.s?`<b>Inizio mese</b><br>Hai ${eur(p.y)}<br><small>Riparte da com'è finito il mese scorso</small>`
+  document.querySelectorAll('.tip').forEach(x=>{if(!el||!x.parentNode.contains(el))x.hidden=true});
+  if(!el)return;
+  const c=el.closest('.chw'),t=c&&c.querySelector('.tip');if(!t)return;
+  const p=(el.dataset.c==='y'?CHY:CH)[el.dataset.i],r=el.getBoundingClientRect(),cr=c.getBoundingClientRect();
+  t.innerHTML=p.tip?p.tip:p.s?`<b>Inizio mese</b><br>Hai ${eur(p.y)}<br><small>Riparte da com'è finito il mese scorso</small>`
     :`<b>${fd(p.e.d)}</b><br>${esc(p.e.tag)}${p.e.sub?'<br><small>'+esc(p.e.sub)+'</small>':''}<br>${p.e.dl?`<b>${p.e.dl>0?'+':'−'}${eur(Math.abs(p.e.dl))}</b> <small>· hai ${eur(p.y)}</small>`:`<b>${eur(p.e.a)}</b> <small>· non cambia quello che hai (${eur(p.y)})</small>`}`;
   t.hidden=false;
   t.style.left=Math.max(90,Math.min(cr.width-90,r.left+r.width/2-cr.left))+'px';
@@ -545,7 +565,7 @@ function moveGoal(id){
 function home(){
   const t=tot(),ym=today().slice(0,7),n=events(ym).length;
   const open=D.items.filter(i=>Math.abs(rem(i))>.005).sort((a,b)=>Math.abs(rem(b))-Math.abs(rem(a))).slice(0,5);
-  return`<div class="hero"><small>Patrimonio netto (conti e obiettivi, più i crediti, meno i debiti)</small><div class="big">${eur(t.net)}</div></div>
+  return`${isDec()?yearBanner():''}<div class="hero"><small>Patrimonio netto (conti e obiettivi, più i crediti, meno i debiti)</small><div class="big">${eur(t.net)}</div></div>
 ${stats(t)}
 <h2 style="margin-top:6px">Quanto ho: ${MN[+ym.slice(5)-1]}</h2><div class="pl" style="margin:-4px 2px 10px">Soldi veri, sui conti e negli obiettivi. Un prestito conta solo quando i soldi escono o rientrano.</div>${chart(ym)}
 <div class="acts" style="margin-top:14px"><button class="p" data-act="addc">+ Mi deve dei soldi</button><button data-act="addd">+ Devo dei soldi</button><button data-act="tab" data-id="wallet">+ Entrata / uscita</button></div>
@@ -581,9 +601,69 @@ ${D.wallet.map(a=>{const b=a.moves.reduce((s,m)=>s+m.amount,0);return`<div class
 ${[...a.moves].sort((x,y)=>y.date.localeCompare(x.date)).slice(0,8).map(m=>`<div class="ev"><span>${esc(m.note||(m.amount>=0?'Entrata':'Uscita'))}<small>${fd(m.date)}</small></span><span><b class="${m.amount>=0?'g':'r'}">${m.amount>=0?'+':'−'}${eur(Math.abs(m.amount))}</b> <button class="x" data-act="delMove" data-id="${a.id}" data-p="${m.id}">✕</button></span></div>`).join('')||'<div class="ev"><small>Nessun movimento</small></div>'}</div>`}).join('')}`;
 }
 
+/* ---------- Riepilogo del mese, grafico dell'anno, schermata di dicembre ---------- */
+const prevYm=ym=>{const[y,m]=ym.split('-').map(Number),d=new Date(y,m-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function monthStats(ym){
+  const ev=events(ym);
+  const inn=ev.filter(e=>e.dl>0).reduce((s,e)=>s+e.dl,0),out=-ev.filter(e=>e.dl<0).reduce((s,e)=>s+e.dl,0);
+  let lent=0,back=0,parked=0;
+  D.items.forEach(i=>{if(i.dir!=='c')return;if(i.date.startsWith(ym))lent+=i.amount;i.pay.forEach(p=>{if(!p.n&&p.date.startsWith(ym))back+=p.amount})});
+  D.goals.forEach(g=>g.moves.forEach(m=>{if(m.date.startsWith(ym))parked+=m.amount}));
+  const t=tot(ym+'-31');
+  return{inn,out,lent,back,parked,cash:t.w+t.g};
+}
+function summary(ym){
+  const a=monthStats(ym),b=monthStats(prevYm(ym));
+  const row=(l,k,c)=>{const d=a[k]-b[k];return`<div class="sr"><div><b>${l}</b><small>mese prima: ${eur(b[k])}</small></div><div class="sv"><b class="${c}">${eur(a[k])}</b><small>${d>.004?'▲ '+eur(d):d<-.004?'▼ '+eur(-d):'='}</small></div></div>`};
+  return'<div class="grp">'+row('Quanto ho a fine mese','cash','c3')+row('Entrate','inn','c3')+row('Uscite','out','c2')+row('Prestiti dati','lent','c1')+row('Rientri ricevuti','back','c3')+row('Messi da parte','parked','c4')+'</div>';
+}
+function yearChart(y){
+  const now=today(),cy0=+now.slice(0,4),last=y<cy0?12:y===cy0?+now.slice(5,7):0;
+  if(!last)return'<div class="empty">Quest\'anno non è ancora iniziato.</div>';
+  const mob=!!(window.matchMedia&&window.matchMedia('(max-width:700px)').matches);
+  const cash=u=>{const t=tot(u);return t.w+t.g};
+  const c0=cash((y-1)+'-12-31');
+  CHY=[{x:0,y:c0,tip:'<b>Inizio '+y+'</b><br>Ho '+eur(c0)}];
+  for(let m=1;m<=last;m++){
+    const v=cash(y+'-'+String(m).padStart(2,'0')+'-31'),dd=v-CHY[m-1].y;
+    CHY.push({x:m-.5,y:v,d:dd,tip:'<b>'+MN[m-1]+' '+y+'</b><br>Ho '+eur(v)+'<br><small>'+(Math.abs(dd)<.005?'nessuna variazione':(dd>0?'+':'−')+eur(Math.abs(dd))+' rispetto al mese prima')+'</small>'});
+  }
+  const W=mob?380:700,H=250,L=mob?58:66,R=mob?12:16,T=14,B=28,ys=CHY.map(p=>p.y);
+  let lo=Math.min(...ys),hi=Math.max(...ys);if(hi-lo<1){lo-=1;hi+=1}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
+  const X=v=>L+v/12*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  let d=`M${X(0)},${Y(CHY[0].y)}`;
+  for(let i=1;i<CHY.length;i++){const a=CHY[i-1],b=CHY[i],mx=(X(a.x)+X(b.x))/2;d+=`C${mx},${Y(a.y)} ${mx},${Y(b.y)} ${X(b.x)},${Y(b.y)}`}
+  const lp=CHY[CHY.length-1],area=d+`L${X(lp.x)},${H-B}L${X(0)},${H-B}Z`;
+  let g='';const nt=mob?3:4;
+  for(let i=0;i<nt;i++){const v=lo+(hi-lo)*i/(nt-1);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${eur0(v)}</text>`}
+  const ini=['G','F','M','A','M','G','L','A','S','O','N','D'];
+  MN.forEach((n,i)=>{g+=`<text x="${X(i+.5)}" y="${H-8}" text-anchor="middle">${mob?ini[i]:n.slice(0,3)}</text>`});
+  const dots=CHY.map((p,i)=>(i?`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" style="fill:${p.d>=0?'var(--ac)':'var(--db)'};stroke:var(--card);stroke-width:2"/>`:`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" style="fill:var(--card);stroke:var(--ac);stroke-width:2.5"/>`)+`<circle class="dot" data-c="y" data-i="${i}" cx="${X(p.x)}" cy="${Y(p.y)}" r="${mob?18:14}" style="fill:transparent"/>`).join('');
+  return`<div class="chw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quanto hai, mese per mese, nel ${y}"><defs><linearGradient id="gry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9d8a" stop-opacity=".25"/><stop offset="1" stop-color="#0f9d8a" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#gry)"/><path d="${d}" fill="none" style="stroke:var(--ac)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg><div class="tip" hidden></div></div>`;
+}
+const isDec=()=>today().slice(5,7)==='12';
+const yearBanner=()=>`<div class="yb"><div><b>Il tuo ${today().slice(0,4)}</b><small>Il riepilogo dell'anno è qui fino al 31 dicembre.</small></div><button class="sm" data-act="tab" data-id="year">Apri</button></div>`;
+function yearScreen(){
+  const y=+today().slice(0,4),now=today().slice(0,7);
+  const ms=[...Array(12)].map((_,i)=>y+'-'+String(i+1).padStart(2,'0')).filter(m=>m<=now);
+  const st=ms.map(monthStats),sum=k=>st.reduce((s,x)=>s+x[k],0);
+  const t0=tot((y-1)+'-12-31'),c0=t0.w+t0.g,t=tot(),c1=t.w+t.g,dd=c1-c0;
+  let best=null,worst=null;
+  ms.forEach((m,i)=>{const d=st[i].cash-(i?st[i-1].cash:c0);if(!best||d>best.d)best={m,d};if(!worst||d<worst.d)worst={m,d}});
+  const nm=m=>MN[+m.slice(5)-1],sg=d=>(d>=0?'+':'−')+eur(Math.abs(d));
+  const reached=D.goals.filter(g=>!g.arch&&g.target>0&&gbal(g)>=g.target).length;
+  const card=(l,v,c)=>`<div class="st"><small>${l}</small><b class="${c||''}">${v}</b></div>`;
+  return`<div class="acts" style="margin:0 0 10px"><button class="sm" data-act="tab" data-id="home">← Indietro</button></div>
+<div class="hero"><small>Il tuo ${y}: quanto hai adesso</small><div class="big">${eur(c1)}</div><small>${Math.abs(dd)<.005?'Uguale a':sg(dd)+' rispetto a'} inizio anno (${eur(c0)})</small></div>
+<h2>Mese per mese</h2>${yearChart(y)}
+<h2>Nell'anno</h2><div class="stats">${card('Entrate',eur(sum('inn')),'c3')}${card('Uscite',eur(sum('out')),'c2')}${card('Prestiti dati',eur(sum('lent')),'c1')}${card('Rientri ricevuti',eur(sum('back')),'c3')}${card('Messi da parte',eur(t.g),'c4')}${card('Obiettivi raggiunti',String(reached))}</div>
+${best?`<div class="grp"><div class="sr"><div><b>Mese migliore</b><small>quando hai guadagnato di più</small></div><div class="sv"><b class="c3">${nm(best.m)}</b><small>${sg(best.d)}</small></div></div><div class="sr"><div><b>Mese più pesante</b><small>quando hai perso di più</small></div><div class="sv"><b class="c2">${nm(worst.m)}</b><small>${sg(worst.d)}</small></div></div></div>`:''}
+<div class="pl" style="margin:10px 2px">Questa schermata resta visibile solo a dicembre.</div>`;
+}
+
 function cal(){
   const now=today().slice(0,7);
-  let h=`<div class="yr"><button data-act="py" aria-label="Anno precedente">‹</button><b>${cy}</b><button data-act="ny" aria-label="Anno successivo">›</button></div><div class="grid">`;
+  let h=`<div class="yr"><button data-act="py" aria-label="Anno precedente">‹</button><b>${cy}</b><button data-act="ny" aria-label="Anno successivo">›</button></div>${yearChart(cy)}<div class="grid" style="margin-top:12px">`;
   MN.forEach((m,i)=>{
     const ym=cy+'-'+String(i+1).padStart(2,'0'),n=events(ym).length,fut=ym>now;
     h+=`<button class="mt ${ym===now?'cur':''} ${fut?'fut':''} ${sel===ym?'sel':''}" data-act="sel" data-id="${ym}"><span>${m}</span>${ym===now?'<i>Adesso</i>':''}<small>${n} moviment${n===1?'o':'i'}</small>${fut?'':`<b>${eur(tot(ym+'-31').w+tot(ym+'-31').g)}</b>`}</button>`;
@@ -592,6 +672,7 @@ function cal(){
   if(sel){
     const t=tot(sel+'-31'),ev=events(sel);
     h+=`<h2>${MN[+sel.slice(5)-1]} ${sel.slice(0,4)}: situazione a fine mese</h2>${stats(t)}
+<h2>Riepilogo${sel===now?' (in corso)':''} e confronto con il mese prima</h2>${summary(sel)}
 <h2>Quanto ho: andamento del mese</h2>${chart(sel)}
 <h2>Movimenti</h2>
 <div class="grp">${ev.length?ev.map(e=>`<div class="ev"><span>${esc(e.tag)}<small>${fd(e.d)}${e.sub?' · '+esc(e.sub):''}</small></span><b class="${e.k}">${eur(e.a)}</b></div>`).join(''):'<div class="ev"><small>Nessun movimento in questo mese.</small></div>'}</div>`;
@@ -600,9 +681,10 @@ function cal(){
 }
 
 function render(){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===tab));
+  if(tab==='year'&&!isDec())tab='home';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===(tab==='year'?'home':tab)));
   $('#ppl').innerHTML=[...new Set(D.items.map(i=>i.person.trim()))].map(p=>`<option value="${esc(p)}">`).join('');
-  $('#v').innerHTML={home,people,wallet,goals,cal}[tab]();
+  $('#v').innerHTML={home,people,wallet,goals,cal,year:yearScreen}[tab]();
 }
 const commit=async()=>{await save();render()};
 
@@ -632,7 +714,7 @@ function addItem(dir){
 const find=id=>D.items.find(x=>x.id===id),acc=id=>D.wallet.find(x=>x.id===id);
 const unlink=l=>{if(!l)return;const a=acc(l.a);if(a)a.moves=a.moves.filter(m=>m.id!==l.m)};
 const A={
-  tab:id=>{tab=id;render()},py:()=>{cy--;render()},ny:()=>{cy++;render()},sel:id=>{sel=sel===id?null:id;render()},
+  tab:id=>{tab=id;render();try{window.scrollTo(0,0)}catch(e){}},py:()=>{cy--;render()},ny:()=>{cy++;render()},sel:id=>{sel=sel===id?null:id;render()},
   addc:()=>addItem('c'),addd:()=>addItem('d'),
   pay:id=>{
     const i=find(id),c=i.dir==='c',pn=i.person.trim().toLowerCase();
@@ -679,12 +761,13 @@ const A={
   },
   bkdir:()=>window.native&&window.native.openBackups(),
   menu:()=>{const d=$('#dlg');
-    d.innerHTML='<h3>Altro</h3><div class="menu">'+[['rec','Chiave di recupero'],['exp','Salva backup'],['imp','Importa un backup'],...(window.native?[['bkdir','Backup automatici']]:[]),['lock','Blocca']].map(x=>`<button data-act="${x[0]}">${x[1]}</button>`).join('')+'</div><div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Chiudi</button></div>';
+    d.innerHTML='<h3>Altro</h3><div class="menu">'+[['rec','Chiave di recupero'],['exp','Salva backup'],['imp','Importa un backup'],...(window.native?[['bkdir','Backup automatici']]:[]),['autolock','Blocco quando esci: '+(autoLockOn()?'attivo':'disattivo')],['lock','Blocca']].map(x=>`<button data-act="${x[0]}">${x[1]}</button>`).join('')+'</div><div class="row"><button type="button" class="g" onclick="$(\'#dlg\').close()">Chiudi</button></div>';
     d.showModal()},
+  autolock:()=>{try{localStorage.setItem('autolock',autoLockOn()?'0':'1')}catch(e){}alert('Blocco quando esci dall\'app: '+(autoLockOn()?'attivo':'disattivo'))},
   lock:()=>location.reload(),
-  rec:()=>{if(V.r&&!confirm('Esiste già una chiave di recupero. Se ne crei una nuova, quella vecchia smette di funzionare. Continuare?'))return;makeRecovery()},
-  exp:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([store.get()||''],{type:'application/json'}));a.download='portafoglio-backup-'+today()+'.json';a.click()},
-  imp:()=>$('#file').click()
+  rec:()=>{grace();if(V.r&&!confirm('Esiste già una chiave di recupero. Se ne crei una nuova, quella vecchia smette di funzionare. Continuare?'))return;makeRecovery()},
+  exp:()=>{grace();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([store.get()||''],{type:'application/json'}));a.download='portafoglio-backup-'+today()+'.json';a.click()},
+  imp:()=>{grace();$('#file').click()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&D){const{act,id,p}=b.dataset;A[act]?.(id,p);if(b.closest('.menu'))$('#dlg').close()}});
 $('#file').onchange=async e=>{
